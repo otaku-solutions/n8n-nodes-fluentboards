@@ -134,7 +134,7 @@ Follow the [installation guide](https://docs.n8n.io/integrations/community-nodes
 
 | Resource | Operations |
 |---|---|
-| Board | Archive, Create, Create With First Task, Delete, Duplicate, Get, Get Activities, Get Background Colors, Get Changes, Get Contacts, Get Currencies, Get Many, Get Many by Contact, Get Many by Type, Get Menu Items, Get Pinned, Get Recent, Get Task Contacts, Pin, Restore, Search, Set Background, Set Contact, Skip Onboarding, Unpin, Update, Update Properties, Upload Background |
+| Board | Archive, Create, Create With First Task, Delete, Duplicate, Get, Get Activities, Get Background Colors, Get Changes, Get Contacts, Get Currencies, Get Many, Get Many by Contact, Get Many by Type, Get Many With Stages, Get Menu Items, Get Pinned, Get Recent, Get Task Contacts, Pin, Restore, Search, Set Background, Set Contact, Skip Onboarding, Unpin, Update, Update Properties, Upload Background |
 | Stage | Archive, Archive All Tasks, Create, Get Archived, Get Many, Get Task Positions, Move, Move All Tasks, Reorder, Restore, Sort Tasks, Toggle Public, Update |
 | Task | Add Assignees, Assign Yourself, Bulk Action, Bulk Delete, Bulk Restore, Clone, Create, Create From Image, Delete, Detach Yourself, Get, Get Activities, Get Archived, Get Board Tasks, Get by Stage, Get Feed, Get Many, Get Many by Contact, Get Stage, Get Stage Page, Get Table, Move, Move to Next Stage, Pin, Remove Assignees, Remove Cover, Set Integration Type, Set Logo, Unlink Support Ticket, Unpin, Update, Update Dates, Upload Cover, Upload Description File |
 | Label | Add to Task, Create, Delete, Get Many, Get Many for Task, Get Used, Remove From Task, Update |

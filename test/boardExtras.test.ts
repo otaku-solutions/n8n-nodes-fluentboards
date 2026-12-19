@@ -18,6 +18,12 @@ describe('board extras', () => {
 		});
 	});
 
+	it('sends the custom field choice only when made', async () => {
+		const { ctx } = context({ title: 'Copy', duplicateOptions: { withCustomFields: false } });
+		const body = (await boardDuplicateBody.call(ctx, { url: '/x' })).body as Record<string, unknown>;
+		expect(body.isWithCustomFields).toBe('no');
+	});
+
 	it('honours each duplicate option', async () => {
 		const { ctx } = context({
 			title: 'Copy',
@@ -74,5 +80,18 @@ describe('board onboarding', () => {
 			withFluentCRM: 'no',
 			task: { title: 'Plan' },
 		});
+	});
+
+	it('links a FluentCRM contact when given', async () => {
+		const { ctx } = context({
+			title: 'Launch',
+			onboardStages: 'To Do',
+			firstTaskTitle: '',
+			onboardOptions: { crmContactId: 12 },
+		});
+		const body = (await boardOnboardBody.call(ctx, { url: '/x' })).body as {
+			board: Record<string, unknown>;
+		};
+		expect(body.board.crm_contact_id).toBe(12);
 	});
 });

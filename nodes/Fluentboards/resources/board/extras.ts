@@ -29,16 +29,18 @@ export async function boardDuplicateBody(
 	requestOptions: IHttpRequestOptions,
 ): Promise<IHttpRequestOptions> {
 	const options = (this.getNodeParameter('duplicateOptions', {}) as IDataObject) ?? {};
-	return {
-		...requestOptions,
-		body: {
-			board: { title: this.getNodeParameter('title') as string },
-			isWithTasks: yesNo(options.withTasks ?? true),
-			isWithLabels: yesNo(options.withLabels ?? true),
-			isWithMembers: yesNo(options.withMembers ?? false),
-			isWithTemplates: yesNo(options.withTemplates ?? false),
-		},
+	const body: IDataObject = {
+		board: { title: this.getNodeParameter('title') as string },
+		isWithTasks: yesNo(options.withTasks ?? true),
+		isWithLabels: yesNo(options.withLabels ?? true),
+		isWithMembers: yesNo(options.withMembers ?? false),
+		isWithTemplates: yesNo(options.withTemplates ?? false),
 	};
+	// FluentBoards copies custom fields unless told not to, so only send the choice when made.
+	if (options.withCustomFields !== undefined) {
+		body.isWithCustomFields = yesNo(options.withCustomFields as boolean);
+	}
+	return { ...requestOptions, body };
 }
 
 /** preSend: Set Background sends exactly one of reset, image_url or color. */
@@ -100,6 +102,7 @@ export async function boardOnboardBody(
 	const board: IDataObject = { title: this.getNodeParameter('title') as string, type: 'to-do' };
 	if (options.description) board.description = options.description;
 	if (options.currency) board.currency = options.currency;
+	if (options.crmContactId) board.crm_contact_id = options.crmContactId;
 	const stages = String(this.getNodeParameter('onboardStages', '') ?? '')
 		.split(',')
 		.map((title) => title.trim())
@@ -288,6 +291,18 @@ export const boardExtraOptions: INodePropertyOptions[] = [
 			simplifyFields: BOARD_SIMPLE_FIELDS,
 		}),
 	},
+	{
+		name: 'Get Many With Stages',
+		value: 'getAllWithStages',
+		action: 'Get many boards with stages',
+		description: 'List every active board you can access, each with its active stages',
+		routing: operationRouting({
+			method: 'GET',
+			path: '/projects/list-of-boards',
+			rootProperty: 'boards',
+			simplifyFields: ['id', 'title', 'type', 'stages'],
+		}),
+	},
 	pinned('pin', 'Pin', 'Pin board', 'Pin a board to the top of your board list', `${BOARD}/pin-board`),
 	{
 		name: 'Search',
@@ -441,6 +456,13 @@ export const boardExtraFields: INodeProperties[] = [
 				description: 'What the board is for',
 			},
 			{
+				displayName: 'FluentCRM Contact ID',
+				name: 'crmContactId',
+				type: 'number',
+				default: 0,
+				description: 'ID of a FluentCRM contact to link to the board (needs FluentCRM on the site)',
+			},
+			{
 				displayName: 'Install FluentCRM',
 				name: 'installFluentCrm',
 				type: 'boolean',
@@ -467,6 +489,13 @@ export const boardExtraFields: INodeProperties[] = [
 		default: {},
 		displayOptions: { show: show(['duplicate']) },
 		options: [
+			{
+				displayName: 'Copy Custom Fields',
+				name: 'withCustomFields',
+				type: 'boolean',
+				default: true,
+				description: 'Whether to copy the custom fields. Custom fields need FluentBoards Pro.',
+			},
 			{
 				displayName: 'Copy Labels',
 				name: 'withLabels',

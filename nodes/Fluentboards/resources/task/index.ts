@@ -73,6 +73,8 @@ export async function taskCreateBody(
 	if (additional.startDate) {
 		task.started_at = dateParameter(this, 'Start Date', additional.startDate);
 	}
+	if (additional.isTemplate === true) task.is_template = 'yes';
+	if (additional.coverColor) task.settings = { cover: { backgroundColor: additional.coverColor } };
 	return { ...requestOptions, body: { task } };
 }
 
@@ -82,11 +84,17 @@ export async function taskMoveBody(
 	requestOptions: IHttpRequestOptions,
 ): Promise<IHttpRequestOptions> {
 	const options = (this.getNodeParameter('moveOptions', {}) as IDataObject) ?? {};
-	const body: IDataObject = {
-		newStageId: idValue(this, 'stageId'),
-		newIndex: (options.position as number | undefined) ?? 1,
-	};
+	const body: IDataObject = { newStageId: idValue(this, 'stageId') };
+	if (options.previousTaskId) body.prevTaskId = options.previousTaskId;
+	if (options.nextTaskId) body.nextTaskId = options.nextTaskId;
+	// newIndex is only needed when no neighbour task is given; FluentBoards prefers the neighbours.
+	if (options.position !== undefined || (!body.prevTaskId && !body.nextTaskId)) {
+		body.newIndex = (options.position as number | undefined) ?? 1;
+	}
 	if (options.targetBoardId) body.newBoardId = options.targetBoardId;
+	if (options.changesSince) {
+		body.last_boards_updated = dateParameter(this, 'Changes Since', options.changesSince);
+	}
 	return { ...requestOptions, body };
 }
 
@@ -599,6 +607,13 @@ export const taskFields: INodeProperties[] = moveOptional([
 					'Board members to assign. They also become watchers. Choose from the list, or specify IDs using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
 			},
 			{
+				displayName: 'Cover Color',
+				name: 'coverColor',
+				type: 'color',
+				default: '',
+				description: 'Background color of the task card cover',
+			},
+			{
 				displayName: 'Description',
 				name: 'description',
 				description: 'Longer details of the task. Plain text or simple HTML.',
@@ -614,6 +629,13 @@ export const taskFields: INodeProperties[] = moveOptional([
 				type: 'number',
 				default: 0,
 				description: 'ID of a FluentCRM contact to link to the task (needs FluentCRM on the site)',
+			},
+			{
+				displayName: 'Is Template',
+				name: 'isTemplate',
+				type: 'boolean',
+				default: false,
+				description: 'Whether to mark the task as a template',
 			},
 			{
 				displayName: 'Label Names or IDs',
@@ -718,12 +740,33 @@ export const taskFields: INodeProperties[] = moveOptional([
 		displayOptions: { show: show(['move']) },
 		options: [
 			{
+				...dateField(
+					'Changes Since',
+					'changesSince',
+					"Also return the board's tasks changed since this time (for example a previous 'synced_at'), in 'updatedTasks'",
+				),
+			},
+			{
+				displayName: 'Next Task ID',
+				name: 'nextTaskId',
+				type: 'number',
+				default: 0,
+				description: 'ID of the task that should end up just after the moved task. Takes priority over Position.',
+			},
+			{
 				displayName: 'Position',
 				name: 'position',
 				type: 'number',
 				typeOptions: { minValue: 1 },
 				default: 1,
 				description: 'Place in the target stage, starting at 1. Defaults to the top.',
+			},
+			{
+				displayName: 'Previous Task ID',
+				name: 'previousTaskId',
+				type: 'number',
+				default: 0,
+				description: 'ID of the task that should end up just before the moved task. Takes priority over Position.',
 			},
 			{
 				displayName: 'Target Board ID',
@@ -755,6 +798,22 @@ export const taskFields: INodeProperties[] = moveOptional([
 				routing: { send: { type: 'query', property: 'assignee' } },
 			},
 			{
+				displayName: 'Custom Field IDs',
+				name: 'customFields',
+				type: 'string',
+				default: '',
+				placeholder: 'e.g. 2,5',
+				description:
+					'Requires FluentBoards Pro. Comma-separated IDs of custom fields; only tasks with a value in them.',
+				routing: {
+					send: {
+						type: 'query',
+						property: 'custom_fields',
+						value: '={{ $value.split(",").map(id => id.trim()).filter(id => id) }}',
+					},
+				},
+			},
+			{
 				displayName: 'Due',
 				name: 'dueDate',
 				description: 'Only tasks due in this period',
@@ -770,6 +829,21 @@ export const taskFields: INodeProperties[] = moveOptional([
 				],
 				default: [],
 				routing: { send: { type: 'query', property: 'due_date' } },
+			},
+			{
+				displayName: 'FluentCRM Contact IDs',
+				name: 'contact',
+				type: 'string',
+				default: '',
+				placeholder: 'e.g. 12,40',
+				description: 'Comma-separated IDs of FluentCRM contacts; only tasks linked to them',
+				routing: {
+					send: {
+						type: 'query',
+						property: 'contact',
+						value: '={{ $value.split(",").map(id => id.trim()).filter(id => id) }}',
+					},
+				},
 			},
 			{
 				displayName: 'Include Archived',
@@ -834,6 +908,16 @@ export const taskFields: INodeProperties[] = moveOptional([
 				],
 				default: [],
 				routing: { send: { type: 'query', property: 'task_status' } },
+			},
+			{
+				displayName: 'Watcher Names or IDs',
+				name: 'watchers',
+				type: 'multiOptions',
+				typeOptions: { loadOptionsMethod: 'getMembers', loadOptionsDependsOn: ['boardId.value'] },
+				default: [],
+				description:
+					'Only tasks watched by these members. Choose from the list, or specify IDs using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
+				routing: { send: { type: 'query', property: 'watchers' } },
 			},
 		],
 	},

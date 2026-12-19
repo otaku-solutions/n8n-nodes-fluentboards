@@ -4,7 +4,7 @@ import type {
 	IHttpRequestOptions,
 	INodeProperties,
 } from 'n8n-workflow';
-import { BOARD_SIMPLE_FIELDS, boardLocator } from '../../shared/descriptions';
+import { BOARD_SIMPLE_FIELDS, boardLocator, labelValueFields } from '../../shared/descriptions';
 import { byName, getManyFields, moveOptional, operationRouting, outputFields } from '../../shared/routing';
 import {
 	BOARD_EXTRA_OPERATIONS,
@@ -158,6 +158,16 @@ export const boardFields: INodeProperties[] = moveOptional([
 		displayOptions: { show: show(['create']) },
 		options: [
 			{
+				displayName: 'Background Palette ID',
+				name: 'backgroundId',
+				type: 'string',
+				default: '',
+				placeholder: 'e.g. solid_1',
+				description:
+					"ID of a background from 'Get Background Colors', such as solid_1 or gradient_2. Unknown IDs are ignored.",
+				routing: { send: { type: 'body', property: 'background.id' } },
+			},
+			{
 				displayName: 'Currency',
 				name: 'currency',
 				type: 'string',
@@ -191,6 +201,44 @@ export const boardFields: INodeProperties[] = moveOptional([
 				default: 0,
 				description: 'ID of the folder to put the board in',
 				routing: { send: { type: 'body', property: 'folder_id' } },
+			},
+			{
+				displayName: 'Labels',
+				name: 'labels',
+				type: 'fixedCollection',
+				typeOptions: { multipleValues: true },
+				placeholder: 'Add Label',
+				default: {},
+				description: "Labels to create instead of FluentBoards' default labels",
+				options: [
+					{
+						displayName: 'Label',
+						name: 'label',
+						values: labelValueFields,
+					},
+				],
+				routing: {
+					send: {
+						type: 'body',
+						property: 'labels',
+						value: '={{ ($value.label ?? []).map(l => Object.fromEntries(Object.entries({ label: l.title, color_preset: l.colorPreset, bg_color: l.backgroundColor, color: l.textColor }).filter(([, v]) => v !== undefined && v !== ""))) }}',
+					},
+				},
+			},
+			{
+				displayName: 'Member IDs',
+				name: 'memberIds',
+				type: 'string',
+				default: '',
+				placeholder: 'e.g. 3,5',
+				description: 'Comma-separated WordPress user IDs to add as board members',
+				routing: {
+					send: {
+						type: 'body',
+						property: 'member_ids',
+						value: '={{ String($value).split(",").map(id => Number(id.trim())).filter(id => id > 0) }}',
+					},
+				},
 			},
 			{
 				displayName: 'Stage Names',
@@ -268,6 +316,61 @@ export const boardFields: INodeProperties[] = moveOptional([
 				],
 				default: 'active',
 				routing: { send: { type: 'query', property: 'option' } },
+			},
+		],
+	},
+	{
+		displayName: 'Options',
+		name: 'listOptions',
+		type: 'collection',
+		placeholder: 'Add Option',
+		default: {},
+		displayOptions: { show: show(['getAll']) },
+		options: [
+			{
+				displayName: 'Sort By',
+				name: 'sortBy',
+				type: 'options',
+				options: [
+					{ name: 'Created', value: 'created_at' },
+					{ name: 'ID', value: 'id' },
+					{ name: 'Title', value: 'title' },
+					{ name: 'Updated', value: 'updated_at' },
+				],
+				default: 'created_at',
+				description: 'Field to sort the boards by',
+				// FluentBoards' `order` holds the column and `orderBy` the direction.
+				routing: { send: { type: 'query', property: 'order' } },
+			},
+			{
+				displayName: 'Sort Direction',
+				name: 'sortDirection',
+				type: 'options',
+				options: [
+					{ name: 'Ascending', value: 'ASC' },
+					{ name: 'Descending', value: 'DESC' },
+				],
+				default: 'DESC',
+				description: 'Order of the boards',
+				routing: { send: { type: 'query', property: 'orderBy' } },
+			},
+		],
+	},
+	{
+		displayName: 'Options',
+		name: 'getOptions',
+		type: 'collection',
+		placeholder: 'Add Option',
+		default: {},
+		displayOptions: { show: show(['get']) },
+		options: [
+			{
+				displayName: 'Include Archived Stages',
+				name: 'includeArchivedStages',
+				type: 'boolean',
+				default: false,
+				description: 'Whether to include archived stages in the board',
+				routing: { send: { type: 'query', property: 'include_archived' } },
 			},
 		],
 	},

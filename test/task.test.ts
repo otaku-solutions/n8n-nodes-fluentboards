@@ -55,4 +55,37 @@ describe('task', () => {
 		const out = await taskMoveBody.call(ctx, { url: '/x', method: 'PUT' });
 		expect(out.body).toEqual({ newStageId: 8, newIndex: 3, newBoardId: 2 });
 	});
+
+	it('positions by neighbour tasks without a default index', async () => {
+		const { ctx } = context({
+			stageId: rl('id', '8'),
+			moveOptions: { previousTaskId: 4, nextTaskId: 5, changesSince: '2026-12-19T10:00:00.000Z' },
+		});
+		const out = await taskMoveBody.call(ctx, { url: '/x', method: 'PUT' });
+		expect(out.body).toEqual({
+			newStageId: 8,
+			prevTaskId: 4,
+			nextTaskId: 5,
+			last_boards_updated: '2026-12-19 10:00:00',
+		});
+	});
+
+	it('marks a template and sets the cover color on create', async () => {
+		const { ctx } = context({
+			title: 'Template',
+			boardId: rl('id', '1'),
+			stageId: rl('id', '3'),
+			additionalFields: { isTemplate: true, coverColor: '#ff0000' },
+		});
+		const out = await taskCreateBody.call(ctx, { url: '/x', method: 'POST' });
+		expect(out.body).toEqual({
+			task: {
+				title: 'Template',
+				board_id: 1,
+				stage_id: 3,
+				is_template: 'yes',
+				settings: { cover: { backgroundColor: '#ff0000' } },
+			},
+		});
+	});
 });

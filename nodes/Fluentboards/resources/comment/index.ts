@@ -192,6 +192,22 @@ export const commentFields: INodeProperties[] = moveOptional([
 		displayOptions: { show: show(['create']) },
 		options: [
 			{
+				displayName: 'Image IDs',
+				name: 'imageIds',
+				type: 'string',
+				default: '',
+				placeholder: 'e.g. 41,42',
+				description:
+					"Comma-separated IDs of images uploaded with 'Upload Image' for this task. Only your own, not yet used uploads.",
+				routing: {
+					send: {
+						type: 'body',
+						property: 'images',
+						value: '={{ String($value).split(",").map(id => Number(id.trim())).filter(id => id > 0) }}',
+					},
+				},
+			},
+			{
 				displayName: 'Mention User IDs',
 				name: 'mentionData',
 				type: 'string',
@@ -213,6 +229,48 @@ export const commentFields: INodeProperties[] = moveOptional([
 				default: 0,
 				description: 'ID of a comment on the same task. Makes this comment a reply.',
 				routing: { send: { type: 'body', property: 'parent_id' } },
+			},
+		],
+	},
+	{
+		displayName: 'Update Fields',
+		name: 'updateFields',
+		type: 'collection',
+		placeholder: 'Add Field',
+		default: {},
+		displayOptions: { show: show(['update']) },
+		options: [
+			{
+				displayName: 'Image IDs',
+				name: 'imageIds',
+				type: 'string',
+				default: '',
+				placeholder: 'e.g. 41,42',
+				description:
+					"Comma-separated IDs of every image the comment should have. Images left out are deleted from the comment.",
+				routing: {
+					send: {
+						type: 'body',
+						property: 'images',
+						value: '={{ String($value).split(",").map(id => Number(id.trim())).filter(id => id > 0) }}',
+					},
+				},
+			},
+			{
+				displayName: 'Mention User IDs',
+				name: 'mentionData',
+				type: 'string',
+				default: '',
+				placeholder: 'e.g. 2,5',
+				description:
+					'Comma-separated WordPress user IDs to mention, added to the existing mentions. Each must be a board member.',
+				routing: {
+					send: {
+						type: 'body',
+						property: 'mentionData',
+						value: '={{ $value.split(",").map(id => Number(id.trim())).filter(id => id) }}',
+					},
+				},
 			},
 		],
 	},

@@ -46,6 +46,20 @@ describe('dashboard', () => {
 		expect(items.map((item) => item.json.id)).toEqual([9, 10]);
 	});
 
+	it('returns every section for the All search', async () => {
+		const { ctx } = context({ searchType: 'all' });
+		const items = await searchResults.call(ctx, [
+			{
+				json: {
+					tasks: { data: [{ id: 1 }] },
+					boards: { data: [{ id: 9 }] },
+					people: { data: [{ id: 3 }] },
+				},
+			},
+		]);
+		expect(items.map((item) => item.json.id)).toEqual([1, 9, 3]);
+	});
+
 	it('splits a bare array response into items', async () => {
 		const ctx = {} as IExecuteSingleFunctions;
 		const body = [{ id: 1 }, { id: 2 }] as unknown as Record<string, never>;

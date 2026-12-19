@@ -1,4 +1,4 @@
-import type { INodeProperties } from 'n8n-workflow';
+import type { INodeProperties, INodePropertyOptions } from 'n8n-workflow';
 
 /**
  * A resource locator with a searchable list mode and an ID mode. The modes are
@@ -166,3 +166,48 @@ export const ACTIVITY_SIMPLE_FIELDS = [
 
 /** Fields kept by 'Output: Simplified' for folders (the API's whole compact shape). */
 export const FOLDER_SIMPLE_FIELDS = ['id', 'title', 'created_by', 'boards_ids'];
+
+const PRESET_COLORS = ['Blue', 'Gray', 'Green', 'Lime', 'Orange', 'Pink', 'Purple', 'Red', 'Sky', 'Yellow'];
+const PRESET_TONES = ['Bold', 'Soft', 'Strong'];
+
+/** FluentBoards' theme-aware label color presets (`<color>-<tone>`). */
+export const labelColorPresetOptions: INodePropertyOptions[] = PRESET_COLORS.flatMap((color) =>
+	PRESET_TONES.map((tone) => ({
+		name: `${color} ${tone}`,
+		value: `${color.toLowerCase()}-${tone.toLowerCase()}`,
+	})),
+);
+
+/** One label in a board's Labels list (Board > Create). */
+export const labelValueFields: INodeProperties[] = [
+	{
+		displayName: 'Background Color',
+		name: 'backgroundColor',
+		type: 'color',
+		default: '',
+		description: "Background color of the label. Not needed with 'Color Preset'.",
+	},
+	{
+		displayName: 'Color Preset',
+		name: 'colorPreset',
+		type: 'options',
+		options: [{ name: 'None', value: '' }, ...labelColorPresetOptions],
+		default: '',
+		description: 'Theme-aware colors that also switch in dark mode. Overrides the colors.',
+	},
+	{
+		displayName: 'Text Color',
+		name: 'textColor',
+		type: 'color',
+		default: '',
+		description: "Text color of the label. Not needed with 'Color Preset'.",
+	},
+	{
+		displayName: 'Title',
+		name: 'title',
+		type: 'string',
+		default: '',
+		placeholder: 'e.g. Bug',
+		description: 'Label text. Leave empty for a color-only label.',
+	},
+];
