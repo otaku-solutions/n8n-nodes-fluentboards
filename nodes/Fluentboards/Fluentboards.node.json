@@ -1,17 +1,17 @@
 {
 	"node": "n8n-nodes-fluentboards.fluentboards",
-	"nodeVersion": "1.0",
+	"nodeVersion": "2.0",
 	"codexVersion": "1.0",
 	"categories": ["Productivity"],
 	"resources": {
 		"credentialDocumentation": [
 			{
-				"url": "https://github.com/hamchowderr/n8n-nodes-fluentboards#credentials"
+				"url": "https://github.com/otaku-solutions/n8n-nodes-fluentboards#credentials"
 			}
 		],
 		"primaryDocumentation": [
 			{
-				"url": "https://github.com/hamchowderr/n8n-nodes-fluentboards#readme"
+				"url": "https://github.com/otaku-solutions/n8n-nodes-fluentboards#readme"
 			}
 		]
 	}

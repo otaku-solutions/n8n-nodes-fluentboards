@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.4.1 (2026-12-19)
+
+Fields from the FluentBoards REST docs that the node did not expose yet. They are new options in collections, so existing workflows send the same requests.
+
+- **Board**: Sort By and Sort Direction on Get Many; Background Palette ID, Labels and Member IDs on Create; FluentCRM Contact ID on Create With First Task; Include Archived on Get; Copy Custom Fields on Duplicate (Pro). New **Get Many With Stages** operation.
+- **Stage > Get Many**: Include Archived.
+- **Folder > Get**: Search, Show (active or archived boards), Sort By, Sort Direction.
+- **Label > Create / Update**: Color Preset.
+- **Comment**: Image IDs on Create and Update; Mention User IDs on Update.
+- **Task**: Watcher, FluentCRM contact and custom field (Pro) filters on Get Many and Get Table; Is Template and Cover Color on Create; Previous Task ID, Next Task ID and Changes Since on Move.
+- **Dashboard > Search**: type All and Rank Board First.
+- Repository links point to github.com/otaku-solutions. The node's codex version now matches its default version (2.0).
+
 ## 0.4.0 (2026-12-08)
 
 Changes asked for in n8n's verification review. They ship as **node version 2**, the default for new nodes. Workflows that use version 1 keep running unchanged.
