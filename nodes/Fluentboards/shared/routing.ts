@@ -687,6 +687,8 @@ export interface OptionalGroup {
 	resource: string;
 	operations: string[];
 	names: string[];
+	/** Options that exist only in the version 2 collection (added after version 1). */
+	extra?: INodeProperties[];
 }
 
 /**
@@ -718,7 +720,10 @@ export function moveOptional(fields: INodeProperties[], groups: OptionalGroup[])
 		for (const group of owning) {
 			if (added.has(group) || group.collection === null) continue;
 			added.add(group);
-			const members = fields.filter((candidate) => matches(candidate, group));
+			const members = [
+				...fields.filter((candidate) => matches(candidate, group)),
+				...(group.extra ?? []),
+			];
 			result.push(
 				optionalCollection(
 					group.collection,

@@ -196,6 +196,24 @@ export const stageFields: INodeProperties[] = moveOptional([
 		],
 	},
 	...getManyFields(show(['getAll']), { paginated: false }),
+	{
+		displayName: 'Options',
+		name: 'listOptions',
+		type: 'collection',
+		placeholder: 'Add Option',
+		default: {},
+		displayOptions: { show: show(['getAll']) },
+		options: [
+			{
+				displayName: 'Include Archived',
+				name: 'includeArchived',
+				type: 'boolean',
+				default: false,
+				description: 'Whether to include archived stages',
+				routing: { send: { type: 'query', property: 'include_archived' } },
+			},
+		],
+	},
 	...outputFields(show(['archive', 'create', 'getAll', 'restore', 'update', ...STAGE_EXTRA_OPERATIONS])),
 ], [
 	{ collection: 'options', resource: 'stage', operations: ['getTaskPositions'], names: ['positionTaskId'] },

@@ -86,7 +86,11 @@ export async function searchResults(
 ): Promise<INodeExecutionData[]> {
 	const body = items[0]?.json ?? {};
 	const type = this.getNodeParameter('searchType', 'tasks') as string;
-	const rows = ((body[type] as IDataObject | undefined)?.data as IDataObject[] | undefined) ?? [];
+	// 'All' answers with the first page of every type; each row says its own type.
+	const types = type === 'all' ? ['tasks', 'boards', 'people'] : [type];
+	const rows = types.flatMap(
+		(key) => ((body[key] as IDataObject | undefined)?.data as IDataObject[] | undefined) ?? [],
+	);
 	return rows.map((json) => ({ json }));
 }
 
@@ -322,6 +326,11 @@ export const dashboardFields: INodeProperties[] = moveOptional([
 		type: 'options',
 		required: true,
 		options: [
+			{
+				name: 'All',
+				value: 'all',
+				description: 'Tasks, boards and people together (the first 20 of each)',
+			},
 			{ name: 'Boards', value: 'boards' },
 			{ name: 'People', value: 'people' },
 			{ name: 'Tasks', value: 'tasks' },
@@ -390,6 +399,14 @@ export const dashboardFields: INodeProperties[] = moveOptional([
 						value: '={{ $value.split(",").map(name => name.trim()).filter(name => name) }}',
 					},
 				},
+			},
+			{
+				displayName: 'Rank Board First',
+				name: 'currentBoard',
+				type: 'number',
+				default: 0,
+				description: 'ID of a board whose results come first',
+				routing: { send: { type: 'query', property: 'current_board' } },
 			},
 			{
 				displayName: 'Status',
@@ -480,7 +497,12 @@ export const dashboardFields: INodeProperties[] = moveOptional([
 		displayOptions: { show: show(['getMemberOptions']) },
 		routing: { send: { type: 'query', property: 'boardId', value: '={{ $value || undefined }}' } },
 	},
-	...getManyFields(show(['search']), { pageSize: 20 }),
+	// FluentBoards ignores the page for 'All', so it has no Return All.
+	...getManyFields(show(['search']), { pageSize: 20 }).map((field) =>
+		field.name === 'returnAll'
+			? { ...field, displayOptions: { ...field.displayOptions, hide: { searchType: ['all'] } } }
+			: field,
+	),
 	...getManyFields(show(['getBoardOptions', 'getMemberOptions', 'getOptions']), {
 		paginated: false,
 	}),

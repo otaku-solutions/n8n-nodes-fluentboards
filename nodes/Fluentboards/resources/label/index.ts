@@ -1,5 +1,11 @@
 import type { IExecuteSingleFunctions, IHttpRequestOptions, INodeProperties } from 'n8n-workflow';
-import { LABEL_SIMPLE_FIELDS, boardLocator, labelLocator, taskLocator } from '../../shared/descriptions';
+import {
+	LABEL_SIMPLE_FIELDS,
+	boardLocator,
+	labelColorPresetOptions,
+	labelLocator,
+	taskLocator,
+} from '../../shared/descriptions';
 import { getManyFields, idValue, operationRouting, outputFields, moveOptional } from '../../shared/routing';
 
 const show = (operation: string[]) => ({ resource: ['label'], operation });
@@ -203,6 +209,16 @@ export const labelFields: INodeProperties[] = moveOptional([
 		options: [
 			...updateColorFields,
 			{
+				displayName: 'Color Preset',
+				name: 'colorPreset',
+				type: 'options',
+				options: [{ name: 'None (Use the Colors)', value: '' }, ...labelColorPresetOptions],
+				default: '',
+				description:
+					"Theme-aware colors that also switch in dark mode. 'None' drops the preset and uses 'Background Color' and 'Text Color'.",
+				routing: { send: { type: 'body', property: 'color_preset' } },
+			},
+			{
 				displayName: 'Title',
 				name: 'title',
 				type: 'string',
@@ -216,5 +232,18 @@ export const labelFields: INodeProperties[] = moveOptional([
 	...getManyFields(show(['getAll', 'getManyForTask', 'getUsed']), { paginated: false }),
 	...outputFields(show(['addToTask', 'create', 'getAll', 'getManyForTask', 'getUsed', 'update'])),
 ], [
-	{ collection: 'options', resource: 'label', operations: ['create'], names: ['title'] },
+	{ collection: 'options', resource: 'label', operations: ['create'], names: ['title'],
+		extra: [
+			{
+				displayName: 'Color Preset',
+				name: 'colorPreset',
+				type: 'options',
+				options: labelColorPresetOptions,
+				default: 'green-soft',
+				description:
+					"Theme-aware colors that also switch in dark mode. Overrides 'Background Color' and 'Text Color'.",
+				routing: { send: { type: 'body', property: 'color_preset' } },
+			},
+		],
+	},
 ]);
